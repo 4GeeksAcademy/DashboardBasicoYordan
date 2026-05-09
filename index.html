@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hanna's Studio Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23d946ef'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 20h8v24h-8zM36 20h8v24h-8zM28 28h8v8h-8z' fill='white'/%3E%3C/svg%3E" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
+
+        :root {
+            --ink-900: #102027;
+            --ink-700: #23404d;
+            --orange-400: #fb923c;
+            --yellow-300: #fde047;
+            --lime-400: #a3e635;
+            --fuchsia-500: #d946ef;
+            --paper-50: #f6fafb;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ink-900);
+            background:
+                radial-gradient(1300px 760px at 8% 8%, rgba(217, 70, 239, 0.12), transparent 62%),
+                radial-gradient(980px 560px at 92% 12%, rgba(251, 146, 60, 0.14), transparent 60%),
+                radial-gradient(860px 560px at 50% 100%, rgba(163, 230, 53, 0.1), transparent 62%),
+                #f7fbfc;
+            min-height: 100vh;
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .glass {
+            background: rgba(248, 250, 252, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(16, 32, 39, 0.08);
+        }
+
+        .menu-panel {
+            background: #cbd5e1;
+            border: 1px solid #94a3b8;
+        }
+
+        .dashboard-page .bg-white {
+            background-color: #f8fafc !important;
+        }
+
+        .rise {
+            animation: rise 0.8s ease both;
+        }
+
+        .rise-delay-1 { animation-delay: 0.08s; }
+        .rise-delay-2 { animation-delay: 0.16s; }
+        .rise-delay-3 { animation-delay: 0.24s; }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="dashboard-page overflow-x-hidden">
+    <div class="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+        <div id="appLayout" class="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+            <aside id="sidebar" class="rise menu-panel fixed left-4 top-4 z-50 hidden h-[calc(100dvh-2rem)] w-[280px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl p-4 shadow-sm lg:sticky lg:left-auto lg:top-6 lg:z-auto lg:h-[calc(100dvh-1.5rem)] lg:w-auto lg:max-w-none">
+                <div class="mb-4 border-b border-slate-200 pb-3">
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-fuchsia-700">Navegación</p>
+                        <button id="hideSidebarBtn" class="rounded-lg border border-slate-500 bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 transition hover:bg-white">Ocultar</button>
+                    </div>
+                    <div class="mt-1 flex items-center gap-2">
+                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-orange-400 text-base font-extrabold text-white shadow-sm" aria-hidden="true">H</div>
+                        <h2 class="brand-title text-xl font-bold text-slate-900">Hanna's Studio</h2>
+                    </div>
+                </div>
+
+                <nav aria-label="Navegación principal del dashboard" class="space-y-2 text-sm">
+                    <a href="#filtros" class="block rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 font-semibold text-slate-800 transition hover:bg-white">Inicio</a>
+
+                    <details open class="group rounded-xl border border-slate-300 bg-slate-100 px-3 py-2">
+                        <summary class="cursor-pointer list-none font-semibold text-slate-800">1. KPI principales</summary>
+                        <div class="mt-2 space-y-1 text-slate-600">
+                            <a href="#seccion-kpi" class="block rounded-md px-2 py-1 hover:bg-slate-100">Vista general KPI</a>
+                        </div>
+                    </details>
+
+                    <details open class="group rounded-xl border border-slate-300 bg-slate-100 px-3 py-2">
+                        <summary class="cursor-pointer list-none font-semibold text-slate-800">2. Drivers</summary>
+                        <div class="mt-2 space-y-1 text-slate-600">
+                            <a href="#seccion-drivers" class="block rounded-md px-2 py-1 hover:bg-slate-100">Funnel y calidad</a>
+                            <a href="#seccion-rendimiento-actividad" class="block rounded-md px-2 py-1 hover:bg-slate-100">Rendimiento y actividad</a>
+                        </div>
+                    </details>
+
+                    <details open class="group rounded-xl border border-slate-300 bg-slate-100 px-3 py-2">
+                        <summary class="cursor-pointer list-none font-semibold text-slate-800">3. Operación</summary>
+                        <div class="mt-2 space-y-1 text-slate-600">
+                            <a href="#seccion-detalle" class="block rounded-md px-2 py-1 hover:bg-slate-100">Detalle operacional y alertas</a>
+                        </div>
+                    </details>
+                </nav>
+            </aside>
+            <button id="sidebarBackdrop" aria-label="Cerrar menú" class="fixed inset-0 z-40 hidden bg-slate-900/30 lg:hidden"></button>
+            <button id="floatingMenuBtn" aria-label="Abrir o cerrar menú" class="fixed bottom-4 right-4 z-50 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg transition hover:bg-slate-50 lg:hidden">Menú</button>
+
+            <div>
+                <header id="filtros" class="rise mb-6 rounded-2xl p-6 glass shadow-sm">
+                    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                        <div>
+                            <button id="toggleSidebarBtn" class="mb-3 inline-flex rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-white">Mostrar/Ocultar menú</button>
+                            <h1 class="brand-title mt-2 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">El Dashboard de mi marca</h1>
+                            <p class="mt-2 max-w-3xl text-sm text-slate-600 sm:text-base">Consolidado de Instagram, TikTok y YouTube para controlar comisiones, productos más rentables, rendimiento por plataforma y engagement.</p>
+                        </div>
+                        <div class="flex w-full flex-col items-stretch gap-3 lg:w-auto lg:items-start">
+                            <button id="downloadReportBtn" class="w-full rounded-xl border border-orange-300 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-800 shadow-sm transition hover:bg-yellow-100 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-100 sm:max-w-72 lg:w-72">
+                                Descargar reporte
+                            </button>
+                            <button id="newCampaignBtn" class="w-full rounded-xl border border-lime-300 bg-lime-100 px-4 py-2 text-sm font-semibold text-lime-900 shadow-sm transition hover:bg-fuchsia-100 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-100 sm:max-w-72 lg:w-72">
+                                Proponer nueva campana
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="space-y-6">
+            <section id="seccion-kpi" class="rise rise-delay-1 rounded-2xl p-5 glass shadow-sm">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="brand-title text-xl font-bold text-slate-900">1. Indicadores principales (KPI)</h2>
+                    <div class="flex items-center gap-3">
+                        <p class="text-sm text-slate-500">Resultado de negocio, eficiencia y salud del embudo</p>
+                        <button id="toggleKpisBtn" class="rounded-lg border border-fuchsia-300 bg-fuchsia-100 px-3 py-1.5 text-xs font-semibold text-fuchsia-800 transition hover:bg-fuchsia-200">Ver todos</button>
+                    </div>
+                </div>
+                <div id="kpiGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2"></div>
+            </section>
+
+            <section id="seccion-drivers" class="rise rise-delay-2 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div id="seccion-funnel" class="rounded-2xl p-5 glass shadow-sm">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h2 class="brand-title text-xl font-bold text-slate-900">2. Drivers del rendimiento</h2>
+                        <span class="rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-semibold text-fuchsia-700">Funnel + calidad</span>
+                    </div>
+                    <div class="space-y-3" id="funnelBlock"></div>
+                    <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-slate-500">Leads cualificados</p>
+                            <p id="qualityRate" class="mt-1 text-xl font-bold text-slate-900">-</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-slate-500">Tasa de compleción</p>
+                            <p id="completionRate" class="mt-1 text-xl font-bold text-slate-900">-</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-slate-500">CSAT</p>
+                            <p id="csatMetric" class="mt-1 text-xl font-bold text-slate-900">-</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-3">
+                            <p class="text-slate-500">NPS</p>
+                            <p id="npsMetric" class="mt-1 text-xl font-bold text-slate-900">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="seccion-plataformas" class="rounded-2xl p-5 glass shadow-sm">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h3 class="brand-title text-xl font-bold text-slate-900">Rendimiento por plataforma</h3>
+                        <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">Ingresos / Costes</span>
+                    </div>
+                    <div id="platformCards" class="space-y-3"></div>
+                    <div class="mt-5 rounded-xl border border-slate-200 bg-white p-3">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Mejor plataforma por ROI</p>
+                        <p id="bestPlatform" class="mt-1 text-lg font-bold text-slate-900">-</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="seccion-rendimiento-actividad" class="rise rise-delay-3 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <h2 class="sr-only">Rendimiento y actividad</h2>
+                <div id="seccion-productos" class="rounded-2xl p-5 glass shadow-sm">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h2 class="brand-title text-xl font-bold text-slate-900">Rendimiento por producto</h2>
+                        <span class="rounded-full bg-lime-100 px-3 py-1 text-xs font-semibold text-lime-700">Comisión 15%</span>
+                    </div>
+                    <div id="productBars" class="space-y-3"></div>
+                    <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2" id="topProducts"></div>
+                </div>
+
+                <div id="seccion-actividad" class="rounded-2xl p-5 glass shadow-sm">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h2 class="brand-title text-xl font-bold text-slate-900">Actividad y engagement</h2>
+                        <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">Por plataforma</span>
+                    </div>
+                    <div id="activityBlock" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <section id="seccion-detalle" class="rounded-2xl p-5 glass shadow-sm">
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="brand-title text-xl font-bold text-slate-900">3. Detalle operacional y alertas</h2>
+                    <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">Accionable</span>
+                </div>
+
+                <div id="seccion-alertas" class="mb-6 rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-600">Alertas de rendimiento</h3>
+                    <div id="alertsList" class="space-y-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                    <div id="tabla-productos" class="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-600">Tabla de productos</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-left text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-slate-500">
+                                        <th class="px-2 py-2 font-semibold">Producto</th>
+                                        <th class="px-2 py-2 font-semibold">Precio</th>
+                                        <th class="px-2 py-2 font-semibold">Ventas</th>
+                                        <th class="px-2 py-2 font-semibold">Comisión</th>
+                                        <th class="px-2 py-2 font-semibold">Conversión</th>
+                                        <th class="px-2 py-2 font-semibold">ROI</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-600">Top rankings</h3>
+                        <div class="space-y-3" id="rankingsBlock"></div>
+                    </div>
+
+                    <div id="tabla-plataformas" class="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-600">Tabla de plataformas</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-left text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-slate-500">
+                                        <th class="px-2 py-2 font-semibold">Plataforma</th>
+                                        <th class="px-2 py-2 font-semibold">Alcance</th>
+                                        <th class="px-2 py-2 font-semibold">Engagement</th>
+                                        <th class="px-2 py-2 font-semibold">Conversiones</th>
+                                        <th class="px-2 py-2 font-semibold">Comisión</th>
+                                        <th class="px-2 py-2 font-semibold">ROAS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="platformTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                        <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-600">Oportunidades de mejora</h3>
+                        <ul id="opportunitiesList" class="space-y-2 text-sm"></ul>
+                    </div>
+
+                    <details id="tabla-campanas" class="group xl:col-span-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-4 text-sm font-bold uppercase tracking-wide text-slate-600">
+                            <span>Tabla de campañas</span>
+                            <svg class="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </summary>
+                        <div class="border-t border-slate-200 p-4 pt-3">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-left text-sm">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-slate-500">
+                                            <th class="px-2 py-2 font-semibold">Fecha</th>
+                                            <th class="px-2 py-2 font-semibold">Campaña</th>
+                                            <th class="px-2 py-2 font-semibold">Plataforma</th>
+                                            <th class="px-2 py-2 font-semibold">Producto</th>
+                                            <th class="px-2 py-2 font-semibold">Alcance</th>
+                                            <th class="px-2 py-2 font-semibold">CTR</th>
+                                            <th class="px-2 py-2 font-semibold">Conv.</th>
+                                            <th class="px-2 py-2 font-semibold">Comisión</th>
+                                            <th class="px-2 py-2 font-semibold">Rendimiento</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="campaignTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </section>
+        </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = {
+            'Producto A': { price: 50 },
+            'Producto B': { price: 120 },
+            'Producto C': { price: 80 }
+        };
+
+        const campaignData = [
+            { date: '2026-04-01', campaign: 'IG Reels A1', platform: 'Instagram', product: 'Producto A', reach: 42000, impressions: 62000, clicks: 2350, conversions: 92, interactions: 5680, qualifiedLeads: 540, attendanceRate: 0.74, passRate: 0.67, cost: 720, posts: 3, stories: 8, reels: 4, videos: 0, csat: 4.4, nps: 42, churn: 0.06, activeUsers: 3400, lostUsers: 190 },
+            { date: '2026-04-05', campaign: 'TikTok Spark B1', platform: 'TikTok', product: 'Producto B', reach: 68000, impressions: 91000, clicks: 4020, conversions: 121, interactions: 9320, qualifiedLeads: 710, attendanceRate: 0.78, passRate: 0.71, cost: 1190, posts: 5, stories: 0, reels: 0, videos: 7, csat: 4.5, nps: 49, churn: 0.05, activeUsers: 5200, lostUsers: 240 },
+            { date: '2026-04-09', campaign: 'YT Shorts C1', platform: 'YouTube', product: 'Producto C', reach: 37000, impressions: 49000, clicks: 1840, conversions: 69, interactions: 3240, qualifiedLeads: 360, attendanceRate: 0.72, passRate: 0.66, cost: 680, posts: 1, stories: 0, reels: 0, videos: 4, csat: 4.2, nps: 39, churn: 0.07, activeUsers: 2800, lostUsers: 210 },
+            { date: '2026-04-14', campaign: 'IG Stories B2', platform: 'Instagram', product: 'Producto B', reach: 46000, impressions: 71000, clicks: 2890, conversions: 115, interactions: 6220, qualifiedLeads: 620, attendanceRate: 0.76, passRate: 0.7, cost: 910, posts: 2, stories: 10, reels: 2, videos: 0, csat: 4.6, nps: 51, churn: 0.05, activeUsers: 3600, lostUsers: 170 },
+            { date: '2026-04-18', campaign: 'TikTok Live C2', platform: 'TikTok', product: 'Producto C', reach: 71000, impressions: 102000, clicks: 4380, conversions: 142, interactions: 10540, qualifiedLeads: 840, attendanceRate: 0.8, passRate: 0.74, cost: 1410, posts: 4, stories: 0, reels: 0, videos: 6, csat: 4.7, nps: 56, churn: 0.04, activeUsers: 5700, lostUsers: 220 },
+            { date: '2026-04-22', campaign: 'YT Review A2', platform: 'YouTube', product: 'Producto A', reach: 40000, impressions: 54000, clicks: 2100, conversions: 76, interactions: 3890, qualifiedLeads: 410, attendanceRate: 0.75, passRate: 0.68, cost: 770, posts: 1, stories: 0, reels: 0, videos: 3, csat: 4.3, nps: 41, churn: 0.06, activeUsers: 2900, lostUsers: 180 },
+            { date: '2026-04-27', campaign: 'IG Collab C3', platform: 'Instagram', product: 'Producto C', reach: 52000, impressions: 78000, clicks: 3160, conversions: 134, interactions: 7440, qualifiedLeads: 680, attendanceRate: 0.79, passRate: 0.73, cost: 980, posts: 3, stories: 7, reels: 3, videos: 0, csat: 4.7, nps: 57, churn: 0.04, activeUsers: 3800, lostUsers: 160 },
+            { date: '2026-05-02', campaign: 'TikTok UGC A3', platform: 'TikTok', product: 'Producto A', reach: 76000, impressions: 108000, clicks: 4990, conversions: 169, interactions: 11820, qualifiedLeads: 960, attendanceRate: 0.82, passRate: 0.76, cost: 1520, posts: 6, stories: 0, reels: 0, videos: 8, csat: 4.8, nps: 61, churn: 0.03, activeUsers: 6100, lostUsers: 190 },
+            { date: '2026-05-05', campaign: 'YT Tutorial B3', platform: 'YouTube', product: 'Producto B', reach: 45000, impressions: 61000, clicks: 2490, conversions: 99, interactions: 4510, qualifiedLeads: 520, attendanceRate: 0.77, passRate: 0.7, cost: 910, posts: 1, stories: 0, reels: 0, videos: 5, csat: 4.4, nps: 46, churn: 0.05, activeUsers: 3150, lostUsers: 170 }
+        ];
+
+        const commissionRate = 0.15;
+
+        const nodes = {
+            appLayout: document.getElementById('appLayout'),
+            sidebar: document.getElementById('sidebar'),
+            sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+            floatingMenuBtn: document.getElementById('floatingMenuBtn'),
+            toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+            hideSidebarBtn: document.getElementById('hideSidebarBtn'),
+            toggleKpisBtn: document.getElementById('toggleKpisBtn'),
+            downloadReportBtn: document.getElementById('downloadReportBtn'),
+            newCampaignBtn: document.getElementById('newCampaignBtn'),
+            kpiGrid: document.getElementById('kpiGrid'),
+            funnelBlock: document.getElementById('funnelBlock'),
+            platformCards: document.getElementById('platformCards'),
+            bestPlatform: document.getElementById('bestPlatform'),
+            productBars: document.getElementById('productBars'),
+            topProducts: document.getElementById('topProducts'),
+            activityBlock: document.getElementById('activityBlock'),
+            alertsList: document.getElementById('alertsList'),
+            productTable: document.getElementById('productTable'),
+            platformTable: document.getElementById('platformTable'),
+            campaignTable: document.getElementById('campaignTable'),
+            rankingsBlock: document.getElementById('rankingsBlock'),
+            opportunitiesList: document.getElementById('opportunitiesList'),
+            qualityRate: document.getElementById('qualityRate'),
+            completionRate: document.getElementById('completionRate'),
+            csatMetric: document.getElementById('csatMetric'),
+            npsMetric: document.getElementById('npsMetric')
+        };
+
+        let showAllKpis = false;
+
+        function euro(value) {
+            return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(value);
+        }
+
+        function pct(value, digits = 2) {
+            return `${(value * 100).toFixed(digits)}%`;
+        }
+
+        function int(value) {
+            return new Intl.NumberFormat('es-ES').format(value);
+        }
+
+        function avg(list, key) {
+            if (!list.length) return 0;
+            return list.reduce((acc, item) => acc + item[key], 0) / list.length;
+        }
+
+        function sum(list, key) {
+            return list.reduce((acc, item) => acc + item[key], 0);
+        }
+
+        function withFinancials(list) {
+            return list.map((item) => {
+                const revenue = item.conversions * products[item.product].price;
+                const commission = revenue * commissionRate;
+                const ctr = item.impressions ? item.clicks / item.impressions : 0;
+                const conversionRate = item.reach ? item.conversions / item.reach : 0;
+                const engagementRate = item.reach ? item.interactions / item.reach : 0;
+                const roas = item.cost ? commission / item.cost : 0;
+                const costPerResult = item.conversions ? item.cost / item.conversions : 0;
+                return {
+                    ...item,
+                    revenue,
+                    commission,
+                    ctr,
+                    conversionRate,
+                    engagementRate,
+                    roas,
+                    costPerResult
+                };
+            });
+        }
+
+        function applyFilters() {
+            return withFinancials(campaignData);
+        }
+
+        function setupHeaderActions() {
+            const desktopMedia = window.matchMedia('(min-width: 1024px)');
+
+            const syncFloatingMenuButton = () => {
+                if (desktopMedia.matches) {
+                    nodes.floatingMenuBtn.classList.add('hidden');
+                    return;
+                }
+
+                const sidebarHidden = nodes.sidebar.classList.contains('hidden');
+                nodes.floatingMenuBtn.classList.toggle('hidden', !sidebarHidden);
+            };
+
+            const setDesktopLayout = (sidebarVisible) => {
+                if (sidebarVisible) {
+                    nodes.appLayout.classList.remove('lg:grid-cols-1');
+                    nodes.appLayout.classList.add('lg:grid-cols-[280px_minmax(0,1fr)]');
+                } else {
+                    nodes.appLayout.classList.remove('lg:grid-cols-[280px_minmax(0,1fr)]');
+                    nodes.appLayout.classList.add('lg:grid-cols-1');
+                }
+            };
+
+            const toggleSidebar = () => {
+                const isHidden = nodes.sidebar.classList.toggle('hidden');
+
+                if (desktopMedia.matches) {
+                    setDesktopLayout(!isHidden);
+                    nodes.sidebarBackdrop.classList.add('hidden');
+                } else {
+                    nodes.sidebarBackdrop.classList.toggle('hidden', isHidden);
+                }
+
+                syncFloatingMenuButton();
+            };
+
+            const syncSidebarByViewport = () => {
+                if (desktopMedia.matches) {
+                    nodes.sidebar.classList.remove('hidden');
+                    nodes.sidebarBackdrop.classList.add('hidden');
+                    setDesktopLayout(true);
+                } else {
+                    nodes.sidebar.classList.add('hidden');
+                    nodes.sidebarBackdrop.classList.add('hidden');
+                    setDesktopLayout(true);
+                }
+
+                syncFloatingMenuButton();
+            };
+
+            syncSidebarByViewport();
+            desktopMedia.addEventListener('change', syncSidebarByViewport);
+
+            nodes.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+            nodes.hideSidebarBtn.addEventListener('click', toggleSidebar);
+            nodes.sidebarBackdrop.addEventListener('click', toggleSidebar);
+            nodes.floatingMenuBtn.addEventListener('click', toggleSidebar);
+
+            nodes.toggleKpisBtn.addEventListener('click', () => {
+                showAllKpis = !showAllKpis;
+                render();
+            });
+
+            nodes.downloadReportBtn.addEventListener('click', () => {
+                const data = withFinancials(campaignData);
+                const columns = ['fecha', 'campana', 'plataforma', 'producto', 'alcance', 'impresiones', 'clics', 'conversiones', 'engagement', 'coste_eur', 'comision_eur', 'roas'];
+                const rows = data.map((item) => [
+                    item.date,
+                    item.campaign,
+                    item.platform,
+                    item.product,
+                    item.reach,
+                    item.impressions,
+                    item.clicks,
+                    item.conversions,
+                    item.interactions,
+                    item.cost.toFixed(2),
+                    item.commission.toFixed(2),
+                    item.roas.toFixed(2)
+                ]);
+
+                const csv = [columns.join(','), ...rows.map((row) => row.join(','))].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'reporte_influencer.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            });
+
+            nodes.newCampaignBtn.addEventListener('click', () => {
+                const data = withFinancials(campaignData);
+                const byPlatform = aggregateBy(data, 'platform').sort((a, b) => a.roas - b.roas);
+                const byProduct = aggregateBy(data, 'product').sort((a, b) => b.conversionRate - a.conversionRate);
+                const weakPlatform = byPlatform[0];
+                const bestProduct = byProduct[0];
+
+                const message = `Sugerencia: lanzar nueva campana de ${bestProduct.key} en ${weakPlatform.key} con foco en video corto, CTA directo y objetivo de ROAS > ${(weakPlatform.roas + 0.25).toFixed(2)}x.`;
+                window.alert(message);
+            });
+        }
+
+        function alignElementWithMenuTop(element) {
+            const rect = element.getBoundingClientRect();
+            const sidebarRect = nodes.sidebar.getBoundingClientRect();
+            const sidebarVisible = !nodes.sidebar.classList.contains('hidden') && sidebarRect.height > 0;
+            const menuTop = sidebarVisible ? Math.max(0, sidebarRect.top) : 16;
+            const targetTop = window.scrollY + rect.top - menuTop;
+
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: 'smooth'
+            });
+        }
+
+        function setupCenteredMenuNavigation() {
+            const desktopMedia = window.matchMedia('(min-width: 1024px)');
+            const menuLinks = document.querySelectorAll('#sidebar nav a[href^="#"]');
+
+            menuLinks.forEach((link) => {
+                link.addEventListener('click', (event) => {
+                    const hash = link.getAttribute('href');
+                    if (!hash || hash === '#') return;
+
+                    const target = document.querySelector(hash);
+                    if (!target) return;
+
+                    event.preventDefault();
+
+                    // Espera a que cualquier render del mismo click termine antes de alinear.
+                    requestAnimationFrame(() => {
+                        alignElementWithMenuTop(target);
+
+                        if (!desktopMedia.matches) {
+                            nodes.sidebar.classList.add('hidden');
+                            nodes.sidebarBackdrop.classList.add('hidden');
+                        }
+
+                        history.replaceState(null, '', hash);
+                    });
+                });
+            });
+        }
+
+        function aggregateBy(data, field) {
+            const map = new Map();
+            data.forEach((item) => {
+                const key = item[field];
+                if (!map.has(key)) {
+                    map.set(key, {
+                        key,
+                        reach: 0,
+                        impressions: 0,
+                        clicks: 0,
+                        conversions: 0,
+                        interactions: 0,
+                        revenue: 0,
+                        commission: 0,
+                        cost: 0,
+                        posts: 0,
+                        stories: 0,
+                        reels: 0,
+                        videos: 0,
+                        qualifiedLeads: 0
+                    });
+                }
+                const current = map.get(key);
+                current.reach += item.reach;
+                current.impressions += item.impressions;
+                current.clicks += item.clicks;
+                current.conversions += item.conversions;
+                current.interactions += item.interactions;
+                current.revenue += item.revenue;
+                current.commission += item.commission;
+                current.cost += item.cost;
+                current.posts += item.posts;
+                current.stories += item.stories;
+                current.reels += item.reels;
+                current.videos += item.videos;
+                current.qualifiedLeads += item.qualifiedLeads;
+            });
+
+            return [...map.values()].map((item) => ({
+                ...item,
+                ctr: item.impressions ? item.clicks / item.impressions : 0,
+                conversionRate: item.reach ? item.conversions / item.reach : 0,
+                engagementRate: item.reach ? item.interactions / item.reach : 0,
+                roas: item.cost ? item.commission / item.cost : 0,
+                roiPct: item.cost ? (item.commission - item.cost) / item.cost : 0
+            }));
+        }
+
+        function calcFunnel(data) {
+            const reach = sum(data, 'reach');
+            const impressions = sum(data, 'impressions');
+            const clicks = sum(data, 'clicks');
+            const conversions = sum(data, 'conversions');
+            return [
+                { label: 'Alcance', value: reach, ratio: 1, color: 'bg-fuchsia-300' },
+                { label: 'Impresiones', value: impressions, ratio: reach ? impressions / reach : 0, color: 'bg-lime-300' },
+                { label: 'Clics', value: clicks, ratio: reach ? clicks / reach : 0, color: 'bg-yellow-300' },
+                { label: 'Conversiones', value: conversions, ratio: reach ? conversions / reach : 0, color: 'bg-orange-400' }
+            ];
+        }
+
+        function computeMetrics(data) {
+            const totals = {
+                sales: sum(data, 'conversions'),
+                users: sum(data, 'activeUsers'),
+                impressions: sum(data, 'impressions'),
+                reach: sum(data, 'reach'),
+                interactions: sum(data, 'interactions'),
+                commission: sum(data, 'commission'),
+                revenue: sum(data, 'revenue'),
+                cost: sum(data, 'cost'),
+                clicks: sum(data, 'clicks'),
+                qualifiedLeads: sum(data, 'qualifiedLeads')
+            };
+
+            const conversionRate = totals.reach ? totals.sales / totals.reach : 0;
+            const ctr = totals.impressions ? totals.clicks / totals.impressions : 0;
+            const engagementRate = totals.reach ? totals.interactions / totals.reach : 0;
+            const roas = totals.cost ? totals.commission / totals.cost : 0;
+            const avgTicket = totals.sales ? totals.revenue / totals.sales : 0;
+            const churn = avg(data, 'churn');
+            const permanence = 1 - churn;
+            const completion = avg(data, 'attendanceRate') * avg(data, 'passRate');
+            const costPerResult = totals.sales ? totals.cost / totals.sales : 0;
+            const margin = totals.revenue ? (totals.commission - totals.cost) / totals.revenue : 0;
+            const mrr = totals.commission;
+            const csat = avg(data, 'csat');
+            const nps = avg(data, 'nps');
+
+            return {
+                totals,
+                conversionRate,
+                ctr,
+                engagementRate,
+                roas,
+                avgTicket,
+                churn,
+                permanence,
+                completion,
+                costPerResult,
+                margin,
+                mrr,
+                csat,
+                nps
+            };
+        }
+
+        function renderKpis(metrics) {
+            const kpis = [
+                { label: 'Ventas', value: int(metrics.totals.sales), tone: 'bg-fuchsia-600 text-white', detail: 'Volumen total' },
+                { label: 'Comisiones', value: euro(metrics.totals.commission), tone: 'bg-lime-500 text-slate-900', detail: '15% por venta' },
+                { label: 'MRR estimado', value: euro(metrics.mrr), tone: 'bg-orange-500 text-white', detail: 'Comisión mensual' },
+                { label: 'Precio medio', value: euro(metrics.avgTicket), tone: 'bg-yellow-300 text-slate-900', detail: 'Ticket promedio' },
+                { label: 'Usuarios activos', value: int(metrics.totals.users), tone: 'bg-white text-slate-900', detail: 'Audiencia activa' },
+                { label: 'Interacciones', value: int(metrics.totals.interactions), tone: 'bg-white text-slate-900', detail: 'Engagement total' },
+                { label: 'Engagement rate', value: pct(metrics.engagementRate), tone: 'bg-white text-slate-900', detail: 'Interacciones/alcance' },
+                { label: 'Conversión', value: pct(metrics.conversionRate), tone: 'bg-white text-slate-900', detail: 'Conversiones/alcance' },
+                { label: 'CTR', value: pct(metrics.ctr), tone: 'bg-white text-slate-900', detail: 'Clics/impresiones' },
+                { label: 'Churn', value: pct(metrics.churn), tone: 'bg-white text-slate-900', detail: 'Retención de negocio' },
+                { label: 'Permanencia', value: pct(metrics.permanence), tone: 'bg-white text-slate-900', detail: '1 - churn' },
+                { label: 'Eficiencia', value: euro(metrics.costPerResult), tone: 'bg-white text-slate-900', detail: 'Coste por conversión' },
+                { label: 'Margen', value: pct(metrics.margin), tone: 'bg-white text-slate-900', detail: 'Comisión neta sobre ventas' },
+                { label: 'NPS', value: metrics.nps.toFixed(1), tone: 'bg-white text-slate-900', detail: 'Lealtad de audiencia' }
+            ];
+
+            const visibleKpis = showAllKpis
+                ? kpis
+                : kpis.filter((kpi) => kpi.tone !== 'bg-white text-slate-900');
+
+            nodes.toggleKpisBtn.textContent = showAllKpis ? 'Ver resumen' : 'Ver todos';
+
+            nodes.kpiGrid.innerHTML = visibleKpis.map((kpi) => `
+                <article class="rounded-xl border border-slate-200 p-3 ${kpi.tone}">
+                    <p class="text-xs font-semibold uppercase tracking-wide opacity-80">${kpi.label}</p>
+                    <p class="mt-2 text-2xl font-extrabold leading-none">${kpi.value}</p>
+                    <p class="mt-2 text-xs opacity-70">${kpi.detail}</p>
+                </article>
+            `).join('');
+        }
+
+        function renderFunnel(data, metrics) {
+            const funnel = calcFunnel(data);
+            nodes.funnelBlock.innerHTML = funnel.map((step) => `
+                <div class="rounded-xl border border-slate-200 bg-white p-3">
+                    <div class="mb-2 flex items-center justify-between text-sm">
+                        <span class="font-semibold text-slate-700">${step.label}</span>
+                        <span class="font-bold text-slate-900">${int(step.value)}</span>
+                    </div>
+                    <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full ${step.color}" style="width: ${Math.min(100, step.ratio * 100)}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            const leadsRate = metrics.totals.reach ? metrics.totals.qualifiedLeads / metrics.totals.reach : 0;
+            nodes.qualityRate.textContent = pct(leadsRate);
+            nodes.completionRate.textContent = pct(metrics.completion);
+            nodes.csatMetric.textContent = `${metrics.csat.toFixed(1)}/5`;
+            nodes.npsMetric.textContent = metrics.nps.toFixed(1);
+        }
+
+        function renderPlatforms(platforms) {
+            const maxCommission = Math.max(...platforms.map((item) => item.commission), 1);
+            nodes.platformCards.innerHTML = platforms.map((item) => {
+                const perfClass = item.roas >= 1 ? 'text-lime-800 bg-lime-100' : 'text-fuchsia-800 bg-fuchsia-100';
+                return `
+                    <div class="rounded-xl border border-slate-200 bg-white p-3">
+                        <div class="mb-2 flex items-center justify-between">
+                            <p class="font-semibold text-slate-800">${item.key}</p>
+                            <span class="rounded-full px-2 py-1 text-xs font-semibold ${perfClass}">ROAS ${item.roas.toFixed(2)}x</span>
+                        </div>
+                        <div class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+                            <p class="text-slate-600">Comisión: <span class="font-bold text-slate-900">${euro(item.commission)}</span></p>
+                            <p class="text-slate-600">Conv.: <span class="font-bold text-slate-900">${pct(item.conversionRate)}</span></p>
+                            <p class="text-slate-600">Eng.: <span class="font-bold text-slate-900">${pct(item.engagementRate)}</span></p>
+                        </div>
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                            <div class="h-full bg-orange-400" style="width: ${(item.commission / maxCommission) * 100}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const best = [...platforms].sort((a, b) => b.roas - a.roas)[0];
+            nodes.bestPlatform.textContent = best ? `${best.key} (${best.roas.toFixed(2)}x)` : 'Sin datos';
+        }
+
+        function renderProducts(productsAgg) {
+            const maxCommission = Math.max(...productsAgg.map((item) => item.commission), 1);
+            nodes.productBars.innerHTML = productsAgg.map((item) => `
+                <div class="rounded-xl border border-slate-200 bg-white p-3">
+                    <div class="mb-2 flex items-center justify-between">
+                        <p class="font-semibold text-slate-800">${item.key}</p>
+                        <p class="text-sm font-bold text-slate-900">${euro(item.commission)}</p>
+                    </div>
+                    <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full bg-fuchsia-400" style="width: ${(item.commission / maxCommission) * 100}%"></div>
+                    </div>
+                    <div class="mt-2 grid grid-cols-1 gap-2 text-xs text-slate-600 sm:grid-cols-3">
+                        <span>Ventas: <b class="text-slate-900">${int(item.conversions)}</b></span>
+                        <span>Conv.: <b class="text-slate-900">${pct(item.conversionRate)}</b></span>
+                        <span>ROI: <b class="text-slate-900">${pct(item.roiPct)}</b></span>
+                    </div>
+                </div>
+            `).join('');
+
+            const top = [...productsAgg].sort((a, b) => b.commission - a.commission).slice(0, 2);
+            nodes.topProducts.innerHTML = top.map((item, idx) => `
+                <div class="rounded-xl border border-slate-200 bg-white p-3">
+                    <p class="text-xs uppercase tracking-wide text-slate-500">Top ${idx + 1}</p>
+                    <p class="mt-1 text-lg font-bold text-slate-900">${item.key}</p>
+                    <p class="text-sm text-slate-600">${euro(item.commission)} en comisión</p>
+                </div>
+            `).join('');
+        }
+
+        function renderActivity(platforms) {
+            nodes.activityBlock.innerHTML = platforms.map((item) => `
+                <div class="rounded-xl border border-slate-200 bg-white p-3">
+                    <div class="flex items-center justify-between">
+                        <p class="font-semibold text-slate-800">${item.key}</p>
+                        <p class="text-sm font-bold text-slate-900">${pct(item.engagementRate)}</p>
+                    </div>
+                    <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600 sm:grid-cols-4">
+                        <p>Posts: <b class="text-slate-900">${item.posts}</b></p>
+                        <p>Stories: <b class="text-slate-900">${item.stories}</b></p>
+                        <p>Reels: <b class="text-slate-900">${item.reels}</b></p>
+                        <p>Videos: <b class="text-slate-900">${item.videos}</b></p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAlerts(data, metrics) {
+            const sortedByDate = [...data].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const latest = sortedByDate.slice(-3);
+            const prev = sortedByDate.slice(-6, -3);
+            const latestConv = sum(latest, 'conversions') / Math.max(sum(latest, 'reach'), 1);
+            const prevConv = sum(prev, 'conversions') / Math.max(sum(prev, 'reach'), 1);
+            const drop = prevConv ? (latestConv - prevConv) / prevConv : 0;
+
+            const alerts = [];
+            if (drop <= -0.15) alerts.push(`Caída de conversión de ${pct(Math.abs(drop), 1)} frente al tramo previo.`);
+            if (drop >= 0.18) alerts.push(`Pico de conversión de ${pct(drop, 1)} en campañas recientes.`);
+
+            const lowRoiCampaigns = data.filter((c) => c.roas < 0.9);
+            if (lowRoiCampaigns.length) alerts.push(`${lowRoiCampaigns.length} campañas con ROAS por debajo de 0.9x.`);
+
+            if (metrics.engagementRate < 0.1) alerts.push('Engagement rate global por debajo del 10%. Revisar formato de contenido.');
+            if (!alerts.length) alerts.push('Sin anomalías críticas detectadas en el periodo seleccionado.');
+
+            nodes.alertsList.innerHTML = alerts.map((a) => `
+                <div class="rounded-lg border border-fuchsia-200 bg-fuchsia-50 px-3 py-2 text-sm text-fuchsia-800">${a}</div>
+            `).join('');
+        }
+
+        function renderTables(data, productsAgg, platformsAgg) {
+            nodes.productTable.innerHTML = productsAgg.map((item) => `
+                <tr class="border-b border-slate-100">
+                    <td class="px-2 py-2 font-medium text-slate-800">${item.key}</td>
+                    <td class="px-2 py-2 text-slate-600">${euro(products[item.key].price)}</td>
+                    <td class="px-2 py-2 text-slate-600">${int(item.conversions)}</td>
+                    <td class="px-2 py-2 text-slate-600">${euro(item.commission)}</td>
+                    <td class="px-2 py-2 text-slate-600">${pct(item.conversionRate)}</td>
+                    <td class="px-2 py-2 text-slate-600">${pct(item.roiPct)}</td>
+                </tr>
+            `).join('');
+
+            nodes.platformTable.innerHTML = platformsAgg.map((item) => `
+                <tr class="border-b border-slate-100">
+                    <td class="px-2 py-2 font-medium text-slate-800">${item.key}</td>
+                    <td class="px-2 py-2 text-slate-600">${int(item.reach)}</td>
+                    <td class="px-2 py-2 text-slate-600">${pct(item.engagementRate)}</td>
+                    <td class="px-2 py-2 text-slate-600">${int(item.conversions)}</td>
+                    <td class="px-2 py-2 text-slate-600">${euro(item.commission)}</td>
+                    <td class="px-2 py-2 text-slate-600">${item.roas.toFixed(2)}x</td>
+                </tr>
+            `).join('');
+
+            nodes.campaignTable.innerHTML = [...data].sort((a, b) => new Date(b.date) - new Date(a.date)).map((c) => {
+                const state = c.roas >= 1 ? 'Excelente' : (c.roas >= 0.9 ? 'Estable' : 'Bajo');
+                const badge = c.roas >= 1 ? 'bg-lime-100 text-lime-800' : (c.roas >= 0.9 ? 'bg-yellow-100 text-yellow-800' : 'bg-fuchsia-100 text-fuchsia-800');
+                return `
+                    <tr class="border-b border-slate-100">
+                        <td class="px-2 py-2 text-slate-600">${c.date}</td>
+                        <td class="px-2 py-2 font-medium text-slate-800">${c.campaign}</td>
+                        <td class="px-2 py-2 text-slate-600">${c.platform}</td>
+                        <td class="px-2 py-2 text-slate-600">${c.product}</td>
+                        <td class="px-2 py-2 text-slate-600">${int(c.reach)}</td>
+                        <td class="px-2 py-2 text-slate-600">${pct(c.ctr)}</td>
+                        <td class="px-2 py-2 text-slate-600">${pct(c.conversionRate)}</td>
+                        <td class="px-2 py-2 text-slate-600">${euro(c.commission)}</td>
+                        <td class="px-2 py-2"><span class="rounded-full px-2 py-1 text-xs font-semibold ${badge}">${state}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderRankings(productsAgg, platformsAgg, data) {
+            const topCampaigns = [...data].sort((a, b) => b.commission - a.commission).slice(0, 3);
+            const topPlatform = [...platformsAgg].sort((a, b) => b.roas - a.roas)[0];
+            const topProduct = [...productsAgg].sort((a, b) => b.commission - a.commission)[0];
+
+            nodes.rankingsBlock.innerHTML = `
+                <div class="rounded-lg border border-slate-200 p-3">
+                    <p class="text-xs uppercase tracking-wide text-slate-500">Top producto</p>
+                    <p class="mt-1 font-bold text-slate-900">${topProduct ? topProduct.key : 'Sin datos'}</p>
+                </div>
+                <div class="rounded-lg border border-slate-200 p-3">
+                    <p class="text-xs uppercase tracking-wide text-slate-500">Top plataforma</p>
+                    <p class="mt-1 font-bold text-slate-900">${topPlatform ? topPlatform.key : 'Sin datos'}</p>
+                </div>
+                <div class="rounded-lg border border-slate-200 p-3">
+                    <p class="text-xs uppercase tracking-wide text-slate-500">Top campañas</p>
+                    <p class="mt-1 text-sm text-slate-700">${topCampaigns.map((c) => c.campaign).join(' · ') || 'Sin datos'}</p>
+                </div>
+            `;
+        }
+
+        function renderOpportunities(platformsAgg, productsAgg) {
+            const opportunities = [];
+            const weakPlatform = [...platformsAgg].sort((a, b) => a.roas - b.roas)[0];
+            const weakProduct = [...productsAgg].sort((a, b) => a.conversionRate - b.conversionRate)[0];
+            const strongPlatform = [...platformsAgg].sort((a, b) => b.engagementRate - a.engagementRate)[0];
+
+            if (weakPlatform) opportunities.push(`Optimizar coste en ${weakPlatform.key}: ROAS de ${weakPlatform.roas.toFixed(2)}x.`);
+            if (weakProduct) opportunities.push(`Mejorar narrativa de ${weakProduct.key}: conversión de ${pct(weakProduct.conversionRate)}.`);
+            if (strongPlatform) opportunities.push(`Escalar contenido en ${strongPlatform.key}: engagement de ${pct(strongPlatform.engagementRate)}.`);
+            opportunities.push('A/B test de CTA en campañas con CTR inferior al 4%.');
+
+            nodes.opportunitiesList.innerHTML = opportunities.map((item) => `
+                <li class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">${item}</li>
+            `).join('');
+        }
+
+        function render() {
+            const filtered = applyFilters();
+
+            if (!filtered.length) {
+                nodes.kpiGrid.innerHTML = '<p class="text-sm text-slate-600">No hay datos para los filtros seleccionados.</p>';
+                nodes.funnelBlock.innerHTML = '';
+                nodes.platformCards.innerHTML = '';
+                nodes.productBars.innerHTML = '';
+                nodes.activityBlock.innerHTML = '';
+                nodes.alertsList.innerHTML = '<div class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">Sin datos para evaluar alertas.</div>';
+                nodes.productTable.innerHTML = '';
+                nodes.platformTable.innerHTML = '';
+                nodes.campaignTable.innerHTML = '';
+                nodes.rankingsBlock.innerHTML = '';
+                nodes.opportunitiesList.innerHTML = '';
+                nodes.bestPlatform.textContent = 'Sin datos';
+                return;
+            }
+
+            const metrics = computeMetrics(filtered);
+            const byPlatform = aggregateBy(filtered, 'platform');
+            const byProduct = aggregateBy(filtered, 'product');
+
+            renderKpis(metrics);
+            renderFunnel(filtered, metrics);
+            renderPlatforms(byPlatform);
+            renderProducts(byProduct);
+            renderActivity(byPlatform);
+            renderAlerts(filtered, metrics);
+            renderTables(filtered, byProduct, byPlatform);
+            renderRankings(byProduct, byPlatform, filtered);
+            renderOpportunities(byPlatform, byProduct);
+        }
+
+        setupHeaderActions();
+        setupCenteredMenuNavigation();
+        render();
+    </script>
+</body>
+</html>
